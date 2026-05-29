@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Sobrealimentación de Motores</title>
+  <style>
+    :root {
+      --bg-principal: #0b0f19;
+      --bg-tarjeta: #1e2640;
+      --primario: #f59e0b;
+      --primario-hover: #d97706;
+      --exito: #10b981;
+      --error: #ef4444;
+      --texto: #f8fafc;
+      --texto-secundario: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-principal);
+      color: var(--texto);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .contenedor {
+      background-color: var(--bg-tarjeta);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 750px;
+      border: 1px solid #2e3b66;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--primario);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    p {
+      margin-bottom: 20px;
+      color: var(--texto-secundario);
+      text-align: center;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    .campo-grupo {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background-color: var(--bg-principal);
+      color: var(--texto);
+      font-size: 16px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--primario);
+    }
+
+    .btn {
+      background-color: var(--primario);
+      color: #0b0f19;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      width: 100%;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primario-hover);
+    }
+
+    .progreso-barra {
+      height: 8px;
+      background-color: #334155;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progreso {
+      height: 100%;
+      background-color: var(--primario);
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .opciones-contenedor {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .opcion-btn {
+      background-color: var(--bg-principal);
+      color: var(--texto);
+      border: 1px solid #334155;
+      padding: 14px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+
+    .opcion-btn:hover {
+      border-color: var(--primario);
+      background-color: rgba(245, 158, 11, 0.08);
+    }
+
+    .tabla-informe {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .tabla-informe th,
+    .tabla-informe td {
+      padding: 12px;
+      border: 1px solid #334155;
+      text-align: left;
+    }
+
+    .tabla-informe th {
+      background-color: var(--bg-principal);
+      color: var(--primario);
+    }
+
+    .correcto {
+      color: var(--exito);
+      font-weight: bold;
+    }
+
+    .incorrecto {
+      color: var(--error);
+      font-weight: bold;
+    }
+
+    .resumen-cajas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .caja {
+      background-color: var(--bg-principal);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .caja span {
+      display: block;
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--primario);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="contenedor">
+    <div id="pantalla-inicio">
+      <h1>Mecánica de Sobrealimentación</h1>
+      <p>Demuestra tus conocimientos sobre turbos, compresores, termodinámica y potenciación de motores de combustión.</p>
+      <div class="campo-grupo">
+        <label for="nombre">Nombre del Participante / Mecánico:</label>
+        <input type="text" id="nombre" placeholder="Ej. Carlos Sainz" required>
+      </div>
+      <div class="campo-grupo">
+        <label for="dificultad">Selecciona el Nivel de Taller:</label>
+        <select id="dificultad">
+          <option value="principiante">Principiante (Fundamentos y Componentes)</option>
+          <option value="intermedio">Intermedio (Presiones, Fallas y Flujos)</option>
+          <option value="avanzado">Avanzado (Ingeniería de Fluidos y Mapas Térmicos)</option>
+        </select>
+      </div>
+      <button class="btn" onclick="comenzarQuiz()">Encender Motores</button>
+    </div>
+
+    <div id="pantalla-juego" class="oculto">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+        <span id="info-nivel" style="font-weight: bold; color: var(--primario);">Nivel</span>
+        <span id="info-progreso">Pregunta 1 de 15</span>
+      </div>
+      <div class="progreso-barra">
+        <div id="barra" class="progreso"></div>
+      </div>
+      <h3 id="pregunta-texto" style="margin-bottom: 20px; line-height: 1.5; color: #f1f5f9;">Pregunta</h3>
+      <div id="opciones" class="opciones-contenedor"></div>
+    </div>
+
+    <div id="pantalla-informe" class="oculto">
+      <h1>Informe del Ingeniero</h1>
+      <div class="resumen-cajas">
+        <div class="caja">Especialista<span id="inf-nombre">-</span></div>
+        <div class="caja">Rango Evaluado<span id="inf-nivel-tipo" style="font-size: 14px;">-</span></div>
+        <div class="caja">Eficiencia (Score)<span id="inf-score">-</span></div>
+      </div>
+
+      <h3 style="margin-top: 20px; color: #cbd5e1;">Telemetría y Registro de Respuestas:</h3>
+      <div style="overflow-x: auto;">
+        <table class="tabla-informe">
+          <thead>
+            <tr>
+              <th style="width: 5%">N°</th>
+              <th style="width: 50%">Pregunta Analizada</th>
+              <th style="width: 30%">Diagnóstico Suministrado</th>
+              <th style="width: 15%">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cuerpo"></tbody>
+        </table>
+      </div>
+      <button class="btn" style="margin-top: 25px;" onclick="reiniciar()">Nueva Evaluación</button>
+    </div>
+  </div>
+
+  <script>
+    // BANCO DE PREGUNTAS SOBRE MOTORES (15 por nivel = 45 en total)
+    const preguntasBanco = {
+      principiante: [{
+          q: "¿Cuál es el objetivo principal de la sobrealimentación en un motor?",
+          a: ["Reducir el consumo de aceite", "Introducir más masa de aire en el cilindro para quemar más combustible y ganar potencia", "Hacer que el tubo de escape suene más fuerte", "Disminuir las revoluciones máximas del motor"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué componente se encarga de enfriar el aire comprimido antes de que entre a los cilindros?",
+          a: ["El radiador de calefacción", "El intercooler", "El carburador", "El colector de escape"],
+          correcta: 1
+        },
+        {
+          q: "¿De dónde obtiene la energía un turbocompresor para funcionar?",
+          a: ["De una correa conectada al cigüeñal", "De los gases de escape del propio motor", "De la batería de 12V", "Del alternador"],
+          correcta: 1
+        },
+        {
+          q: "¿De dónde obtiene la fuerza un compresor volumétrico (tipo Roots o Lysholm)?",
+          a: ["De los gases de escape", "Mediante una correa o engranaje acoplado directamente al motor", "De la presión del aceite", "De un motor eléctrico secundario"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué gas es indispensable meter en mayor cantidad para aumentar la combustión?",
+          a: ["Nitrógeno", "Dióxido de Carbono", "Oxígeno", "Monóxido de Carbono"],
+          correcta: 2
+        },
+        {
+          q: "¿Qué sucede con la temperatura del aire cuando este se comprime?",
+          a: ["Se enfría bruscamente", "Se mantiene exactamente igual", "Se calienta", "Se convierte en vacío"],
+          correcta: 2
+        },
+        {
+          q: "¿Cuál es la principal ventaja de un compresor frente a un turbocompresor?",
+          a: ["Tiene mayor velocidad punta", "No sufre de retraso en la respuesta (sin turbo-lag) desde bajas revoluciones", "Es mucho más barato de fabricar", "No consume energía del motor"],
+          correcta: 1
+        },
+        {
+          q: "¿En qué parte del motor se instala el turbocompresor?",
+          a: ["En el cárter de aceite", "Acoplado al colector de escape", "Dentro del depósito de combustible", "En el eje de las ruedas"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué elemento del turbocompresor está en contacto directo con los gases de escape calientes?",
+          a: ["La caracola de admisión / compresor", "La turbina", "El intercooler", "El filtro de aire"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué significa que un motor sea 'atmosférico' o 'de aspiración natural'?",
+          a: ["Que usa un turbo muy grande", "Que no tiene ningún sistema de sobrealimentación y el aire entra por la succión de los pistones", "Que funciona solo con aire puro de montaña", "Que no emite gases contaminantes"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué líquido del motor se utiliza crucialmente para lubricar y enfriar el eje central de un turbocompresor?",
+          a: ["El líquido refrigerante solamente", "El aceite de motor", "El líquido de frenos", "El combustible"],
+          correcta: 1
+        },
+        {
+          q: "¿Cuál es la función del filtro de aire en un sistema sobrealimentado?",
+          a: ["Aumentar la presión del aire", "Evitar que entren partículas sólidas que destruirían las palas del compresor a altas RPM", "Enfriar la mezcla", "Medir la cantidad de gasolina"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué unidad de medida se usa comúnmente en los talleres para medir la presión de soplado?",
+          a: ["Grados Centígrados", "Caballos de vapor (CV)", "Bares o PSI", "Kilómetros por hora"],
+          correcta: 2
+        },
+        {
+          q: "¿Qué pieza conecta mecánicamente la turbina de escape con el compresor de admisión?",
+          a: ["Una cadena de distribución", "Un eje central de acero apoyado en cojinetes", "Un embrague hidráulico", "Una correa dentada"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué pasa si entra aire excesivamente caliente al motor?",
+          a: ["Aumenta drásticamente la potencia", "Disminuye la densidad del oxígeno y puede provocar detonación dañina", "El motor se apaga instantáneamente", "Se congela el sistema de inyección"],
+          correcta: 1
+        }
+      ],
+      intermedio: [{
+          q: "¿Cuál es la función de la válvula Wastegate (válvula de descarga del turbo)?",
+          a: ["Inyectar más gasolina al motor", "Desviar los gases de escape fuera de la turbina para controlar y limitar la presión de soplado", "Aliviar la presión del circuito de refrigeración", "Acelerar el compresor volumétrico"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué fenómeno se conoce como 'Turbo-lag'?",
+          a: ["El desgaste prematuro de las mangueras de goma", "El tiempo de retraso que tarda el turbo en generar presión desde que se pisa el acelerador", "El exceso de revoluciones de la turbina", "La falta de aceite en el cárter"],
+          correcta: 1
+        },
+        {
+          q: "¿Para qué sirve la válvula de alivio de soplado (Blow-off o Bypass)?",
+          a: ["Para meter aire al cárter", "Para liberar la presión sobrante en la admisión cuando se cierra la mariposa de aceleración", "Para purgar el agua del intercooler", "Para limpiar los inyectores"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué es el 'picado de bielas' o detonación?",
+          a: ["Un sonido normal de las válvulas al abrir", "Una combustión descontrolada y prematura de la mezcla que genera ondas de choque destructivas", "La rotura del eje del turbo por falta de aceite", "El roce del pistón con la bujía"],
+          correcta: 1
+        },
+        {
+          q: "Al sobrealimentar un motor, ¿qué se suele hacer con la relación de compresión geométrica del bloque?",
+          a: ["Se eleva al máximo posible", "Se reduce ligeramente en comparación con un atmosférico para evitar la detonación", "Se deja siempre en 1:1", "Se elimina por completo"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué tipo de intercooler es generalmente más eficiente para un uso intensivo en circuito?",
+          a: ["Intercooler de aire-aire pequeño", "Intercooler de aire-agua (con radiador secundario y bomba)", "Un ventilador eléctrico convencional", "Eliminar el filtro de aire"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué es un compresor de geometría variable (VGT/VTG)?",
+          a: ["Un turbo que cambia de tamaño real según la temperatura", "Un turbo con álabes móviles en la turbina para optimizar el flujo a bajas y altas RPM", "Un compresor movido por imanes", "Un sistema que utiliza dos turbos idénticos en paralelo"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué ventaja ofrece un turbocompresor de doble entrada o 'Twin-Scroll'?",
+          a: ["Que tiene dos filtros de aire independientes", "Separa los pulsos de los cilindros en canales independientes para reducir el lag y mejorar el llenado", "Permite usar gasoil y gasolina a la vez", "Que funciona el doble de rápido"],
+          correcta: 1
+        },
+        {
+          q: "Si la válvula Wastegate se queda atascada en posición 'totalmente cerrada', ¿qué riesgo corremos?",
+          a: ["Que el motor no pase de 1000 RPM", "Una sobrepresión peligrosa (Overboost) que puede destruir el motor", "Que el coche empiece a consumir agua", "Que no haya nada de presión de sobrealimentación"],
+          correcta: 1
+        },
+        {
+          q: "¿Por qué los turbos requieren dejar el motor al ralentí un minuto antes de apagarlo tras un viaje largo?",
+          a: ["Para que se cargue la batería", "Para permitir que el aceite siga circulando y enfríe el eje, evitando que el aceite estancado se carbonice", "Para calibrar la computadora a cero", "Para vaciar el combustible sobrante"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué elemento electrónico mide la presión absoluta en el colector de admisión para informar a la ECU?",
+          a: ["El sensor MAF", "El sensor MAP", "La sonda Lambda", "El sensor CKP de cigüeñal"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué es la sobrealimentación secuencial?",
+          a: ["Usar un turbo en cada rueda", "Utilizar dos turbos de distinto tamaño: uno pequeño para bajas RPM y uno grande para altas RPM", "Inyectar óxido nitroso en orden secuencial", "Encender el turbo solo con un botón manual"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué compuesto químico alternativo se inyecta a veces en la admisión para enfriar la mezcla de forma extrema?",
+          a: ["Aceite sintético de dos tiempos", "Metanol con agua", "Gasolina pura de aviación", "Líquido de dirección asistida"],
+          correcta: 1
+        },
+        {
+          q: "¿Cuál es el principal inconveniente de los compresores volumétricos a altas revoluciones?",
+          a: ["Que sufren mucho turbo-lag", "Que restan mucha potencia parasitaria al motor debido a la fricción y resistencia mecánica", "Que congelan el motor", "Que disminuyen el torque"],
+          "correcta": 1
+        },
+        {
+          q: "¿Qué significa que un turbo sufra de 'Backpressure' (contrapresión)?",
+          a: ["Que el aire de admisión regresa al filtro", "La resistencia y restricción que ejerce la sección de escape al paso de los gases, limitando la potencia a altas RPM", "Un fallo en los frenos traseros del coche", "Que el turbo gira a la inversa"],
+          correcta: 1
+        }
+      ],
+      avanzado: [{
+          q: "¿Qué fenómeno ocurre en un mapa de turbo cuando se cae en la 'zona de bombeo' (Surge line)?",
+          a: ["El turbo alcanza su máxima eficiencia", "El flujo de aire se vuelve inestable y retrocede a través del compresor por falta de masa, provocando vibraciones dañinas", "La turbina se desconecta mecánicamente", "El aceite hierve de forma instantánea"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué es la velocidad de soplado 'Choke' en el mapa de eficiencia de un compresor?",
+          a: ["La temperatura idónea de trabajo", "El punto de flujo máximo donde el aire alcanza la velocidad del sonido en el cuello del compresor y la presión cae en picado", "Cuando el turbo aspira suciedad del suelo", "El punto de ralentí del turbo"],
+          correcta: 1
+        },
+        {
+          q: "¿En qué se diferencia fundamentalmente un compresor centrífugo de uno tipo Roots?",
+          a: ["El centrífugo genera presión de forma exponencial según escalan las RPM mediante un rodete interno similar a un turbo", "El centrífugo no consume potencia del cigüeñal", "El Roots trabaja a temperaturas mucho más bajas siempre", "El centrífugo va metido dentro del cárter de aceite"],
+          correcta: 0
+        },
+        {
+          q: "¿Cómo afecta el retraso del encendido (ignition timing delay) a la gestión de un motor turbo bajo alta presión?",
+          a: ["Se avanza para enfriar la cámara", "Se retrasa deliberadamente para controlar el pico de presión interna y evitar la detonación catastrófica", "No influye en absoluto", "Sirve para apagar el motor más rápido"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué busca solucionar la tecnología de un turbocompresor eléctrico (e-turbo)?",
+          a: ["Eliminar por completo el alternador", "Utilizar un motor eléctrico integrado en el eje para acelerar el compresor instantáneamente a bajas RPM, eliminando el lag", "Funcionar sin usar cables de cobre", "Evitar el uso de combustible tradicional"],
+          correcta: 1
+        },
+        {
+          q: "¿Cuál es el beneficio termodinámico de la inyección de agua en motores sobrealimentados de alta gama?",
+          a: ["Aumentar el octanaje efectivo de la mezcla por la absorción del calor latente de evaporación, bajando la temperatura en la cámara", "Ayudar a limpiar los depósitos de carbón en el escape únicamente", "Lubricar los segmentos del pistón", "Aumentar la cilindrada real del bloque"],
+          correcta: 0
+        },
+        {
+          q: "¿Qué parámetro mide el 'Trim' en la rueda de un compresor o turbina?",
+          a: ["El peso exacto en gramos de las aspas", "La relación dimensional entre el diámetro menor (inducer) y el diámetro mayor (exducer) de la rueda", "El número de álabes móviles", "La resistencia del rodamiento cerámico"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué ventaja matemática aporta un intercooler de paso cruzado y alta densidad de aletas (Bar and Plate)?",
+          a: ["Permite mayor transferencia térmica por unidad de volumen a costa de una ligera restricción de flujo", "Es un 90% más ligero que el sistema Tube and Fin", "No requiere entrada de aire exterior", "Funciona sin diferencial de temperatura"],
+          correcta: 0
+        },
+        {
+          q: "¿Cómo mitiga un sistema de escape 'anti-lag' (ALS) el retraso del turbo en coches de rally?",
+          a: ["Apagando el motor en las curvas", "Retrasando el encendido e inyectando aire/gasolina directamente en el colector caliente para mantener el turbo cargado sin pisar el acelerador", "Bloqueando las ruedas delanteras", "Aumentando la cilindrada dinámicamente"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué tipo de rodamiento permite a los turbos modernos de alto rendimiento resistir más de 200,000 RPM con menor fricción?",
+          a: ["Cojinetes de bronce hidrodinámicos estándar", "Rodamientos de bolas cerámicas dobles (Ball Bearing)", "Casquillos de fricción secos", "Engranajes helicoidales planetarios"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué relación describe la eficiencia adiabática en un mapa de compresor?",
+          a: ["La relación entre el aumento de temperatura real y el aumento de temperatura ideal (isentrópico) durante la compresión", "Los caballos ganados por cada PSI", "El consumo de combustible dividido entre los bares de soplado", "La velocidad del aire comparada con la del aceite"],
+          correcta: 0
+        },
+        {
+          q: "Si aumentamos excesivamente el diámetro de la caracola de escape (A/R alto), ¿qué comportamiento tendrá el motor?",
+          a: ["Tendrá excelente respuesta en bajas revoluciones pero se ahogará en altas", "Tardará mucho más en cargar (más lag) pero ofrecerá un flujo masivo y mayor potencia en la zona alta del cuentarrevoluciones", "El turbo soplará al revés", "La presión de admisión será incontrolable a bajas vueltas"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué función cumple el 'Scavenging' (barrido) en un motor turbo de distribución variable?",
+          a: ["Limpiar la carbonilla de las bujías con aire a presión", "Aprovechar la diferencia de presiones para que el aire limpio expulse por completo los gases quemados residuales del cilindro", "Filtrar el aceite del turbo", "Regresar la gasolina no quemada al tanque"],
+          correcta: 1
+        },
+        {
+          q: "¿Qué limita físicamente la presión máxima que puede soportar un bloque de motor sobrealimentado?",
+          a: ["El tamaño del filtro de combustible", "La presión media efectiva en cilindro (BMEP) y los límites de elasticidad de los pernos de culata, pistones y bielas", "La velocidad máxima de la caja de cambios", "La capacidad del alternador"],
+          correcta: 1
+        },
+        {
+          q: "¿Cuál es el propósito de un sistema de doble turbo en paralelo (Bi-Turbo)?",
+          a: ["Que un turbo funcione con gasolina y el otro con diésel", "Dividir el banco de cilindros (ej. en un V6 o V8) alimentando cada lado con un turbo mediano idéntico para reducir inercias", "Utilizar uno para frenar y otro para acelerar", "Duplicar la presión total sumando un turbo detrás de otro"],
+          correcta: 1
+        }
+      ]
+    };
+    let preguntasActuales = [];
+    let indicePregunta = 0;
+    let score = 0;
+    let participante = "";
+    let nivelSeleccionado = "";
+    let registroInteraccion = [];
+
+    function comenzarQuiz() {
+      participante = document.getElementById('nombre').value.trim();
+      nivelSeleccionado = document.getElementById('dificultad').value;
+      if (!participante) {
+        alert("Por favor, introduce tu nombre o alias para guardar la telemetría del test.");
+        return;
+      }
+      preguntasActuales = [...preguntasBanco[nivelSeleccionado]];
+      indicePregunta = 0;
+      score = 0;
+      registroInteraccion = [];
+      document.getElementById('pantalla-inicio').classList.add('oculto');
+      document.getElementById('pantalla-juego').classList.remove('oculto');
+      document.getElementById('info-nivel').innerText = `Rango Técnico: ${nivelSeleccionado.toUpperCase()}`;
+      mostrarPregunta();
+    }
+
+    function mostrarPregunta() {
+      if (indicePregunta >= preguntasActuales.length) {
+        finalizarQuiz();
+        return;
+      }
+      document.getElementById('info-progreso').innerText = `Diagnóstico ${indicePregunta + 1} de ${preguntasActuales.length}`;
+      const porcentaje = ((indicePregunta) / preguntasActuales.length) * 100;
+      document.getElementById('barra').style.width = `${porcentaje}%`;
+      const dataPregunta = preguntasActuales[indicePregunta];
+      document.getElementById('pregunta-texto').innerText = dataPregunta.q;
+      const opcionesDiv = document.getElementById('opciones');
+      opcionesDiv.innerHTML = '';
+      dataPregunta.a.forEach((opcion, index) => {
+        const boton = document.createElement('button');
+        boton.className = 'opcion-btn';
+        boton.innerText = opcion;
+        boton.onclick = () => procesarRespuesta(index);
+        opcionesDiv.appendChild(boton);
+      });
+    }
+
+    function procesarRespuesta(indiceSeleccionado) {
+      const dataPregunta = preguntasActuales[indicePregunta];
+      const esCorrecto = (indiceSeleccionado === dataPregunta.correcta);
+      if (esCorrecto) score++;
+      registroInteraccion.push({
+        pregunta: dataPregunta.q,
+        respuestaDada: dataPregunta.a[indiceSeleccionado],
+        resultado: esCorrecto ? "Aprobado" : "Fallo"
+      });
+      indicePregunta++;
+      mostrarPregunta();
+    }
+
+    function finalizarQuiz() {
+      document.getElementById('pantalla-juego').classList.add('oculto');
+      document.getElementById('pantalla-informe').classList.remove('oculto');
+      document.getElementById('inf-nombre').innerText = participante;
+      document.getElementById('inf-nivel-tipo').innerText = nivelSeleccionado.toUpperCase();
+      const eficiencia = Math.round((score / preguntasActuales.length) * 100);
+      document.getElementById('inf-score').innerText = `${eficiencia}% (${score}/${preguntasActuales.length})`;
+      const tablaCuerpo = document.getElementById('tabla-cuerpo');
+      tablaCuerpo.innerHTML = '';
+      registroInteraccion.forEach((item, idx) => {
+        const fila = document.createElement('tr');
+        const celdaNum = document.createElement('td');
+        celdaNum.innerText = idx + 1;
+        const celdaPreg = document.createElement('td');
+        celdaPreg.innerText = item.pregunta;
+        const celdaResp = document.createElement('td');
+        celdaResp.innerText = item.respuestaDada;
+        const celdaRes = document.createElement('td');
+        celdaRes.innerText = item.resultado;
+        celdaRes.className = item.resultado === "Aprobado" ? "correcto" : "incorrecto";
+        fila.appendChild(celdaNum);
+        fila.appendChild(celdaPreg);
+        fila.appendChild(celdaResp);
+        fila.appendChild(celdaRes);
+        tablaCuerpo.appendChild(fila);
+      });
+    }
+
+    function reiniciar() {
+      document.getElementById('pantalla-informe').classList.add('oculto');
+      document.getElementById('pantalla-inicio').classList.remove('oculto');
+      document.getElementById('nombre').value = "";
+    }
+  </script>
+</body>
+
+</html>
